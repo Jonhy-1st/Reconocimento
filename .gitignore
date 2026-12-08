@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+data/
+dataset/*
+!dataset/.gitkeep
+confusion_matrix.png
+.streamlit/
+.mplconfig/
