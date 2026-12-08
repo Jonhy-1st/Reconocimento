@@ -38,6 +38,8 @@ class CoreTests(unittest.TestCase):
 
     def test_image_decode_and_detection_failures(self):
         with self.assertRaises(ValueError):
+            decode_image(b"")
+        with self.assertRaises(ValueError):
             decode_image(b"not an image")
         with self.assertRaises(FaceNotFoundError):
             detect_face(np.zeros((200, 200, 3), dtype=np.uint8))
@@ -51,6 +53,19 @@ class CoreTests(unittest.TestCase):
             self.assertTrue(db.delete_person(record_id))
             self.assertFalse(db.delete_person(record_id))
             self.assertEqual(db.embeddings(), [])
+
+    def test_database_rejects_incompatible_models(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "records.sqlite3"
+            old = FaceDatabase(path)
+            old.add_person([np.array([1, 0], dtype=np.float32)])
+            with self.assertRaises(ValueError):
+                FaceDatabase(path, model_id="sface")
+            new_path = Path(folder) / "new.sqlite3"
+            FaceDatabase(new_path, model_id="sface")
+            FaceDatabase(new_path, model_id="sface")
+            with self.assertRaises(ValueError):
+                FaceDatabase(new_path, model_id="other")
 
 
 if __name__ == "__main__":

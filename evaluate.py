@@ -8,8 +8,7 @@ from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,
                              precision_score, recall_score, ConfusionMatrixDisplay)
 
 from src.face_comparison import cosine_similarity
-from src.face_detection import detect_face
-from src.image_processing import decode_image, prepare_face
+from src.image_processing import decode_image
 from src.model import FaceEmbedder
 
 
@@ -19,8 +18,8 @@ def evaluate(pairs_csv: str, threshold: float, output: str = "confusion_matrix.p
     with open(pairs_csv, newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
             left, right = [(base / row[key]).read_bytes() for key in ("image_a", "image_b")]
-            a = embedder.embed(prepare_face(detect_face(decode_image(left))))
-            b = embedder.embed(prepare_face(detect_face(decode_image(right))))
+            _, a = embedder.extract(decode_image(left))
+            _, b = embedder.extract(decode_image(right))
             label = int(row["same"])
             if label not in (0, 1):
                 raise ValueError("La columna same solo admite 0 o 1.")

@@ -1,36 +1,32 @@
-# Reconocimiento facial (prototipo local)
+# FaceVector local (prototipo)
 
-¿Solo quieres saber cómo abrir y usar la aplicación? Lee la [guía sencilla de uso](README_USO.md).
+Aplicación educativa para registrar participantes autorizados y comparar imágenes faciales. El panel permite registrar varias fotos con un nombre o alias opcional, consultar y eliminar participantes, buscar una referencia con una captura de cámara o un archivo y comparar dos fotos directamente. Consulta [la guía de instalación y uso](README_USO.md).
 
-Aplicación educativa para detectar un rostro y comparar su representación con registros locales cuyos participantes hayan dado autorización. **No es un sistema validado para identificar personas ni debe usarse para decisiones, vigilancia o control de acceso.** El porcentaje es una transformación de distancia entre vectores, no una probabilidad de identidad.
+El motor usa **FaceNet con TensorFlow** para generar vectores faciales y OpenCV con YuNet para detectar y alinear rostros. Utiliza pesos preentrenados: **no entrena el modelo con las fotos registradas**, sino que guarda sus vectores de referencia y los compara por similitud coseno.
 
-## Arquitectura y dependencias
+La similitud no es una probabilidad ni prueba de identidad. El sistema no está validado para decisiones, vigilancia o control de acceso. El umbral inicial de 0.72 es exploratorio y no está calibrado para este modelo y tus imágenes; evalúalo con datos independientes y autorizados antes de interpretar resultados.
 
-- `src/face_detection.py`: detección frontal con Haar Cascade de OpenCV y recorte.
-- `src/image_processing.py`: carga, preparación y normalización.
-- `src/model.py`: representación de imagen con MobileNetV2 de Keras (pesos ImageNet); reemplazable por un modelo facial de embeddings compatible.
-- `src/face_comparison.py`: distancia coseno, escala de similitud y umbral configurable.
-- `src/database.py`: registros y vectores en SQLite; no conserva las fotos originales.
-- `app.py`: interfaz Streamlit; `evaluate.py`: evaluación de pares etiquetados.
+YuNet procede de [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet); FaceNet se carga mediante [keras-facenet](https://github.com/faustomorales/keras-facenet), con pesos derivados de [la implementación de FaceNet](https://github.com/davidsandberg/facenet). Revisa las condiciones de uso y procedencia de los pesos y sus datos de entrenamiento antes de redistribuirlos o usarlos comercialmente. Descarga los archivos como explica la guía.
 
-### Elección del extractor
+## Componentes
 
-Keras ofrece MobileNetV2 preentrenado para predicción y extracción de características generales ([documentación de Keras](https://keras.io/api/applications/)); se eligió para que el prototipo TensorFlow funcione sin entrenar desde cero. Eso no lo hace adecuado para reconocer identidades. FaceNet, en cambio, aprende representaciones diseñadas para verificación y agrupamiento facial ([artículo original](https://openaccess.thecvf.com/content_cvpr_2015/papers/Schroff_FaceNet_A_Unified_2015_CVPR_paper.pdf)). Para un uso de investigación más serio, sustituya el extractor por un modelo facial con licencia y procedencia de pesos verificadas, y evalúelo con participantes autorizados; no interprete las cifras de este prototipo como resultados de FaceNet.
+- `app.py`: interfaz Streamlit y flujos de registro, búsqueda y comparación.
+- `styles.css` y `.streamlit/config.toml`: presentación y tema de la interfaz.
+- `src/model.py`: detección y alineación con YuNet y extracción de vectores con FaceNet y TensorFlow.
+- `src/database.py`: almacenamiento SQLite de registros, nombres o alias opcionales y vectores.
+- `src/face_comparison.py`: similitud coseno y búsqueda de la referencia más cercana.
+- `evaluate.py` y `tests/`: evaluación de pares etiquetados y pruebas unitarias.
 
-Requisitos: Python 3.11+ (probado aquí con Python 3.12). Instalar con `python -m pip install -r requirements.txt`. Para MobileNetV2 con pesos ImageNet se necesita conexión la primera vez que se carga el modelo. `tensorflow` puede requerir ajustes según plataforma; consulte sus instrucciones oficiales si la instalación falla.
+Para comprobar el código instalado, ejecuta `python -m unittest discover -s tests -v` desde la carpeta del proyecto.
 
-## Uso
+## Evaluación
 
-Ejecutar `streamlit run app.py`. En **Registro**, ingrese fotos de una persona y confirme que cuenta con autorización. Se asigna un ID aleatorio y se guarda un embedding por foto. En **Análisis**, cargue una imagen; el sistema detecta el rostro, calcula su embedding y lo compara con los registros. El umbral inicial es configurable y solo sirve para explorar el comportamiento: calibre con datos propios autorizados antes de interpretar resultados.
+Crea un CSV `pairs.csv` con columnas `image_a,image_b,same`: rutas relativas al CSV y etiquetas 1 (misma persona) o 0 (personas diferentes). Ejecuta:
 
-La base se crea en `data/records.sqlite3` (se puede cambiar con `FACE_DB_PATH`). Eliminar un registro borra sus vectores. Los archivos cargados se procesan en memoria y no se guardan como historial. Proteja el directorio `data`: los embeddings también son datos biométricos sensibles. Evite subir fotos de menores u otras personas sin autorización clara; no publique ni comparta la base. No incluya nombres públicos. Si una imagen contiene varios rostros, el detector usa el recorte de mayor tamaño.
+```bash
+python evaluate.py --pairs pairs.csv --threshold 0.72
+```
 
-## Datos y evaluación
+Se muestran precisión, recall, F1, exactitud, falsos positivos y falsos negativos, y se genera una matriz de confusión. Usa pares independientes, sin reutilizar fotos ni duplicados entre ajuste y prueba; documenta condiciones, participantes, permisos y limitaciones. No se proporcionan métricas propias porque no hay un conjunto de prueba autorizado.
 
-No se incluyen imágenes ni pesos de reconocimiento facial. Use fotos propias con autorización documentada o un conjunto cuya licencia permita expresamente esta finalidad; anote fuente, licencia, fecha, autorización y restricciones fuera de este repositorio. Organice el material en `dataset/persona_001/`, etc. Separe por persona entre entrenamiento/ajuste y prueba, o use pares de prueba independientes; nunca use la misma foto (ni duplicados) en ambos lados de una comparación. Las imágenes no se recopilan desde buscadores o redes sociales.
-
-Para evaluar, cree `pairs.csv` con columnas `image_a,image_b,same` (rutas a imágenes y etiqueta 1/0), y ejecute `python evaluate.py --pairs pairs.csv --threshold 0.72`. Reporta precisión, recall, F1, matriz de confusión y falsos positivos/negativos. La evaluación recorre los pares disponibles; no es una métrica de calidad poblacional. No se presentan métricas aquí porque no hay un conjunto autorizado provisto. Repita por condiciones de luz/ángulo y documente la cantidad y composición de participantes, separando personas entre ajuste y prueba.
-
-## Limitaciones
-
-MobileNetV2 se entrena para clasificación general de objetos, no para distinguir identidades. Sus vectores pueden producir comparaciones ejecutables, pero no se validaron como embeddings faciales; por eso sus resultados son experimentales y no acreditan identidad. Para investigación de verificación facial se requiere sustituir `src/model.py` por un modelo facial apropiadamente licenciado y evaluar umbral, falsos positivos y falsos negativos en datos autorizados representativos. La detección Haar puede fallar con perfiles, oclusiones y condiciones difíciles. No trate coincidencias como certeza.
+La base predeterminada es `data/records_facenet.sqlite3`; `FACE_DB_PATH` permite cambiarla. Las bases anteriores `data/records_sface.sqlite3` y `data/records.sqlite3` se conservan, pero sus vectores son incompatibles: registra nuevamente las fotos. La aplicación rechaza bases antiguas con vectores o bases marcadas con otro modelo. Las fotos no se guardan; los nombres o alias y los vectores sí se almacenan en la base local. Protege esa base, pues contiene datos biométricos sensibles.

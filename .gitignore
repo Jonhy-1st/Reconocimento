@@ -1,8 +1,15 @@
 __pycache__/
 *.py[cod]
+.python/
+get-pip.py
+python-embed.zip
+python-installer.exe
 data/
 dataset/*
 !dataset/.gitkeep
 confusion_matrix.png
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 .mplconfig/
+models/*.onnx
+models/**/*.h5

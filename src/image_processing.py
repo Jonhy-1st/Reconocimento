@@ -4,6 +4,8 @@ import numpy as np
 
 def decode_image(data: bytes) -> np.ndarray:
     """Decodifica bytes de imagen a BGR; admite distintas resoluciones."""
+    if not data:
+        raise ValueError("No se pudo leer el archivo como imagen.")
     image = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.size == 0:
         raise ValueError("No se pudo leer el archivo como imagen.")

@@ -22,7 +22,6 @@ def best_match(query: np.ndarray, records: list[tuple[str, np.ndarray]], thresho
         raise ValueError("El umbral debe estar entre 0 y 1.")
     if not records:
         return None
-    scored = [(key, similarity_percent(query, vector), cosine_similarity(query, vector))
-              for key, vector in records]
-    key, percent, cosine = max(scored, key=lambda item: item[2])
-    return (key, percent) if cosine >= threshold else None
+    key, cosine = max(((key, cosine_similarity(query, vector)) for key, vector in records),
+                      key=lambda item: item[1])
+    return (key, (cosine + 1.0) * 50.0) if cosine >= threshold else None

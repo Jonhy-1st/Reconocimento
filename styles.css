@@ -1,0 +1,72 @@
+/* Streamlit controls retain their native labels, focus handling and behavior. */
+:root {
+  color-scheme: dark;
+  --fv-ink: #edf4f4;
+  --fv-muted: #a6b7ba;
+  --fv-line: #304344;
+  --fv-accent: #6edbc2;
+}
+
+.stApp {
+  background: #101a1c;
+  color: var(--fv-ink);
+}
+
+.stApp > header { background: rgba(16, 26, 28, .95); }
+.block-container { max-width: 1200px; padding-top: 2.5rem; padding-bottom: 5rem; }
+
+.brand { display: flex; align-items: center; gap: .8rem; margin-bottom: 2.3rem; }
+.brand-mark {
+  display: grid; place-items: center; width: 43px; height: 43px;
+  border-radius: 13px; background: #087f71; color: white; font-size: 25px;
+  box-shadow: 0 7px 16px rgba(8, 127, 113, .18);
+}
+.brand-name { margin: 0; color: #edf4f4; font-size: 1.18rem; font-weight: 800; line-height: 1.15; letter-spacing: -.04em; }
+.brand-name span { color: var(--fv-accent); }
+.brand-subtitle { margin: .23rem 0 0; color: #a6b7ba; font-size: .60rem; font-weight: 750; letter-spacing: .12em; }
+
+h1, h2, h3 { color: var(--fv-ink); letter-spacing: -.035em; }
+h1 { font-size: clamp(1.9rem, 3.3vw, 2.65rem) !important; font-weight: 750 !important; }
+h2 { font-size: 1.45rem !important; }
+[data-testid="stCaptionContainer"] { color: var(--fv-muted); }
+
+[data-testid="stAlert"] { border: 1px solid #52615a; border-radius: 12px; margin: 1rem 0 1.4rem; }
+[data-testid="stTabs"] [role="tablist"] {
+  gap: .35rem; border-bottom: 1px solid var(--fv-line); overflow-x: auto;
+}
+[data-testid="stTabs"] [role="tab"] {
+  height: auto; min-height: 3.15rem; padding: .75rem 1rem;
+  color: #a6b7ba; font-weight: 650; white-space: nowrap;
+}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: var(--fv-accent); }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background-color: var(--fv-accent); height: 3px; }
+[data-testid="stTabs"] [role="tabpanel"] { padding-top: 1.5rem; }
+
+[data-testid="stMetric"] {
+  background: #1a292b; border: 1px solid var(--fv-line); border-radius: 16px;
+  padding: 1.25rem 1.4rem; box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+}
+[data-testid="stMetricLabel"] { color: var(--fv-muted); font-weight: 600; }
+[data-testid="stMetricValue"] { color: #edf4f4; font-weight: 750; }
+
+.stButton > button {
+  border-radius: 10px; font-weight: 650; min-height: 2.65rem;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.stButton > button[kind="primary"] { background: #087f71; border-color: #087f71; color: #fff; }
+.stButton > button[kind="primary"]:hover { background: #06685d; border-color: #06685d; color: #fff; }
+.stButton > button:focus-visible { outline: 3px solid #62b8a9; outline-offset: 2px; }
+.stButton > button:disabled { opacity: .55; }
+
+[data-testid="stFileUploaderDropzone"] {
+  background: #1a292b; border: 1px dashed #64847e; border-radius: 14px; padding: 1.5rem;
+}
+[data-testid="stTextInput"] input { border-radius: 10px; }
+[data-testid="stCameraInput"] { max-width: 560px; }
+
+@media (max-width: 640px) {
+  .block-container { padding: 1.5rem 1rem 3rem; }
+  .brand { margin-bottom: 1.5rem; }
+  [data-testid="stTabs"] [role="tab"] { padding: .7rem .65rem; font-size: .85rem; }
+  [data-testid="stMetric"] { padding: 1rem; }
+}
